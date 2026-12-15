@@ -27,6 +27,22 @@ select{background:#0c1017;color:var(--text);border:1px solid var(--border);borde
 .status{margin-top:13px;font-size:13px;color:var(--muted);min-height:20px;overflow-wrap:anywhere}
 .status.ok{color:var(--accent)}.status.err{color:#ff7777}
 .loading{text-align:center;padding:25px;color:var(--muted)}
+
+.progress-panel{margin-top:18px;padding:16px;background:#0c1017;border:1px solid var(--border);border-radius:14px}
+.progress-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px}
+.progress-heading strong{font-size:14px}.progress-percent{color:var(--accent);font-weight:800;font-variant-numeric:tabular-nums}
+.progress-track{height:11px;background:#202b38;border-radius:999px;overflow:hidden}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#00c853,#00ff9d);border-radius:999px;transition:width .25s ease}
+.progress-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:13px}
+.progress-stat{background:#131a24;border:1px solid var(--border);border-radius:10px;padding:10px;min-width:0}
+.progress-stat span{display:block;color:var(--muted);font-size:11px}.progress-stat strong{display:block;margin-top:3px;font-size:17px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.progress-details{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.progress-details h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+.progress-details p,.operation-times{font-size:12px;color:var(--text)}.operation-times{list-style:none;max-height:120px;overflow:auto;padding-right:4px}
+.operation-times li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid rgba(36,48,64,.65)}
+.progress-message{font-size:12px;color:var(--muted);margin-top:12px;min-height:18px}
+@media(max-width:520px){.progress-stats{gap:6px}.progress-stat{padding:8px}.progress-stat strong{font-size:15px}.progress-details{grid-template-columns:1fr}}
+
 @media(max-width:520px){body{padding:25px 12px}.card{padding:17px}.site{gap:9px;padding:11px}.vote-btn{padding:10px}}
 </style>
 </head>
@@ -247,7 +263,19 @@ select{background:#0c1017;color:var(--text);border:1px solid var(--border);borde
 </select>
       <button class="vote-btn" id="runVotesBtn" type="button">0 upvotes</button>
     </div>
-    <p class="small-note">Maximum 2 account creations per click. At least 10 seconds between generated email addresses. Each account is signed out after its vote.</p>
+    <p class="small-note">Maximum 200 account creations per click. At least 10 seconds between generated email addresses. Each account is signed out after its vote.</p>
+
+    <section class="progress-panel" id="progressPanel" aria-live="polite">
+      <div class="progress-heading"><strong>Run progress</strong><span class="progress-percent" id="progressPercent">0%</span></div>
+      <div class="progress-track" role="progressbar" aria-label="Run progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-stats">
+        <div class="progress-stat"><span>Total operations</span><strong id="progressTotal">0</strong></div>
+        <div class="progress-stat"><span>Completed</span><strong id="progressCompleted">0</strong></div>
+        <div class="progress-stat"><span>Remaining</span><strong id="progressRemaining">0</strong></div>
+      </div>
+      <div class="progress-eta">Estimated time left: <strong id="progressEta">Calculating…</strong></div>
+      <div class="progress-message" id="progressMessage">Progress details will appear when a run starts.</div>
+    </section>
     <div id="status" class="status" aria-live="polite"></div>
   </section>
 </main>
@@ -262,6 +290,7 @@ const supabase = createClient(
 const API = "https://api.tempmail.ing/api";
 const $ = id => document.getElementById(id);
 let selectedSite = null, running = false, sites = [];
+let progress = {total:0,completed:0,accountStartedAt:null,firstFive:[],durations:[],interval:null,finished:false,successful:false};
 const LAST_EMAIL_KEY = "ubghub_last_temp_email_created_at";
 
 function safeURL(value){try{const u=new URL(value);return ["https:","http:"].includes(u.protocol)?u.href:null}catch{return null}}
@@ -291,13 +320,19 @@ function findVerification(messages){
   return null;
 }
 async function generateAddress(){
+  setProgressPhase(0,0);
   const previous = Number(localStorage.getItem(LAST_EMAIL_KEY) || 0);
   const wait=Math.max(0,10000-(Date.now()-previous));
-  if(wait) {setStatus(`Rate limit: waiting ${Math.ceil(wait/1000)} seconds before creating the next email…`);await new Promise(resolve=>setTimeout(resolve,wait))}
+  if(wait) {
+    setStatus(`Rate limit: waiting ${Math.ceil(wait/1000)} seconds before creating the next email…`);
+    setProgressPhase(0,0,wait);
+    await new Promise(resolve=>setTimeout(resolve,wait));
+  }
   const response=await fetch(`${API}/generate`,{method:"POST",mode:"cors",credentials:"omit",cache:"no-store"});
   const data=await readResponse(response),email=extractEmail(data);
   if(!email)throw new Error("TempMail.ing did not return an email address.");
   localStorage.setItem(LAST_EMAIL_KEY, String(Date.now()));
+  setProgressPhase(0,1);
   return email;
 }
 async function getInbox(email){
@@ -305,10 +340,12 @@ async function getInbox(email){
   return extractMessages(await readResponse(response));
 }
 async function waitForVerification(email){
-  const deadline=Date.now()+120000;
+  const waitStarted=Date.now();
+  const deadline=waitStarted+120000;
+  setProgressPhase(2,0,120000);
   while(Date.now()<deadline){
     const messages=await getInbox(email),verification=findVerification(messages);
-    if(verification)return verification;
+    if(verification){setProgressPhase(2,1);return verification;}
     setStatus(`Waiting for verification email for ${email}…`);
     await new Promise(resolve=>setTimeout(resolve,3000));
   }
@@ -320,18 +357,24 @@ async function voteOnce(){
     setStatus("Generating a temporary email address…");
     email=await generateAddress();
     setStatus(`Creating Supabase account for ${email}…`);
+    setProgressPhase(1,0);
     const {error:otpError}=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:window.location.origin}});
     if(otpError)throw otpError;
+    setProgressPhase(1,1);
     const verification=await waitForVerification(email);
     setStatus("Verifying email and signing in…");
+    setProgressPhase(3,0);
     const {data,error}=await supabase.auth.verifyOtp({token_hash:verification.tokenHash,type:verification.type});
     if(error)throw error;
     const user=data?.user;
     if(!user)throw new Error("Supabase did not return a signed-in user.");
+    setProgressPhase(3,1);
+    setProgressPhase(4,0);
     const {error:voteError}=await supabase.from("ubghub_upvotes").upsert([{
       site:"ubghub",identifier:selectedSite.link,user_id:user.id
     }],{onConflict:"site,identifier,user_id",ignoreDuplicates:true});
     if(voteError)throw voteError;
+    setProgressPhase(4,1);
     setStatus(`Upvote submitted for ${selectedSite.title}. Signing out…`,"ok");
     const {error:signOutError}=await supabase.auth.signOut();
     if(signOutError)throw signOutError;
@@ -349,23 +392,104 @@ async function refreshCount(){
   if(!selectedSite)return;
   try{$("runVotesBtn").textContent=`${await getVoteCount(selectedSite.link)} upvotes`}catch(e){setStatus("Could not load upvote count: "+e.message,"err")}
 }
+function formatDuration(seconds){
+  if(!Number.isFinite(seconds)||seconds<0)return "—";
+  const whole=Math.max(0,Math.ceil(seconds));
+  const hours=Math.floor(whole/3600),minutes=Math.floor((whole%3600)/60),secs=whole%60;
+  if(hours)return `${hours}h ${minutes}m`;
+  return minutes?`${minutes}m ${secs}s`:`${secs}s`;
+}
+function estimatedAccountSeconds(){
+  // Use measured durations as soon as any accounts have completed. Until then,
+  // use the observed approximate 16-second baseline so the ETA and progress
+  // move from the beginning, even on short runs.
+  if(progress.firstFive.length===5){
+    return progress.firstFive.reduce((sum,n)=>sum+n,0)/5;
+  }
+  if(progress.durations.length){
+    return progress.durations.reduce((sum,n)=>sum+n,0)/progress.durations.length;
+  }
+  return 16;
+}
+function currentAccountProgress(){
+  if(progress.accountStartedAt===null)return 0;
+  const elapsed=(Date.now()-progress.accountStartedAt)/1000;
+  const expectedSeconds=estimatedAccountSeconds();
+  // Keep the in-flight account just short of complete until the operation
+  // really finishes; elapsed time drives a smooth, continuously updating bar.
+  return Math.min(0.99,Math.max(0,elapsed/Math.max(1,expectedSeconds)));
+}
+function renderProgress(){
+  const total=progress.total,completed=progress.completed,remaining=Math.max(0,total-completed);
+  const fraction=total?Math.min(1,(completed+currentAccountProgress())/total):0;
+  const percent=Math.min(100,Math.floor(fraction*100));
+  $("progressTotal").textContent=String(total);
+  $("progressCompleted").textContent=String(completed);
+  $("progressRemaining").textContent=String(remaining);
+  $("progressPercent").textContent=`${percent}%`;
+  $("progressFill").style.width=`${(fraction*100).toFixed(2)}%`;
+  $("progressTrack").setAttribute("aria-valuenow",String(percent));
+  if(progress.finished){
+    $("progressEta").textContent=progress.successful?"0s":"Unavailable";
+  }else{
+    const accountSeconds=estimatedAccountSeconds();
+    if(accountSeconds===null){
+      $("progressEta").textContent="Calculating…";
+    }else{
+      const accountsLeft=Math.max(0,total-completed-currentAccountProgress());
+      const eta=Math.max(0,accountSeconds*accountsLeft);
+      $("progressEta").textContent=formatDuration(eta);
+    }
+  }
+  if(progress.finished){
+    $("progressMessage").textContent=progress.successful?`Run finished: ${completed} of ${total} operations completed.`:`Run stopped: ${completed} of ${total} operations completed.`;
+  }
+}
+function setProgressPhase(index,fraction=0,durationMs=0){
+  // Stage changes do not control the bar; elapsed account time does.
+  renderProgress();
+}
+function startProgress(total){
+  if(progress.interval)clearInterval(progress.interval);
+  progress={total,completed:0,accountStartedAt:null,firstFive:[],durations:[],interval:null,finished:false,successful:false};
+  renderProgress();
+  progress.interval=setInterval(renderProgress,250);
+}
+function finishProgress(successful){
+  progress.accountStartedAt=null;
+  progress.finished=true;
+  progress.successful=Boolean(successful);
+  if(progress.interval){clearInterval(progress.interval);progress.interval=null;}
+  renderProgress();
+}
 async function runVotes(){
   if(running||!selectedSite)return;
   running=true;$("runVotesBtn").disabled=true;
   const amount = Math.min(200, Math.max(1, Number($("voteAmount").value) || 1));
-  let completed=0;
+  let completed=0,successful=false;
+  startProgress(amount);
   try{
     for(let i=0;i<amount;i++){
+      progress.accountStartedAt=Date.now();
+      renderProgress();
       setStatus(`Starting vote ${i+1} of ${amount}…`);
-      await voteOnce();completed++;
+      await voteOnce();
       await refreshCount();
+      const duration=(Date.now()-progress.accountStartedAt)/1000;
+      completed++;progress.completed=completed;
+      progress.durations.push(duration);
+      if(progress.firstFive.length<5)progress.firstFive.push(duration);
+      progress.accountStartedAt=null;
+      renderProgress();
     }
+    successful=true;
     setStatus(`Finished. ${completed} vote${completed===1?"":"s"} submitted and all sessions signed out.`,"ok");
   }catch(error){
     setStatus(`Stopped after ${completed} completed vote${completed===1?"":"s"}: ${error.message}`,"err");
   }finally{
     await supabase.auth.signOut().catch(()=>{});
     running=false;$("runVotesBtn").disabled=false;
+    finishProgress(successful);
     await refreshCount();
     await loadSites();
   }
