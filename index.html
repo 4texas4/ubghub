@@ -2,172 +2,398 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>UBGHub Local</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0e14">
+<title>UBGHub</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#0a0e14; --panel:#131a24; --panel2:#1a2430; --border:#243040;
-    --text:#e6edf3; --muted:#8b98a9; --accent:#00ff9d; --accent2:#00c9ff;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{
-    font-family:'Inter',system-ui,sans-serif;background:
-      radial-gradient(900px 500px at 15% -10%,rgba(0,255,157,.10),transparent 60%),
-      radial-gradient(800px 500px at 100% 0%,rgba(0,201,255,.08),transparent 55%),var(--bg);
-    color:var(--text);min-height:100vh;padding:48px 20px;line-height:1.5;
-  }
-  .wrap{max-width:720px;margin:0 auto}
-  header{text-align:center;margin-bottom:40px}
-  .logo{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:28px;letter-spacing:-.02em}
-  .dot{width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 18px var(--accent)}
-  header p{color:var(--muted);margin-top:8px;font-size:14px}
-  .card{
-    background:linear-gradient(180deg,var(--panel),var(--panel2));
-    border:1px solid var(--border);border-radius:18px;padding:24px;
-    box-shadow:0 20px 50px -20px rgba(0,0,0,.6);margin-bottom:24px;
-  }
-  .card h2{font-size:14px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:16px;font-weight:600}
-  label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
-  input{
-    width:100%;padding:13px 15px;background:#0c1017;border:1px solid var(--border);
-    border-radius:11px;color:var(--text);font-size:15px;font-family:inherit;transition:.2s;
-  }
-  input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,255,157,.12)}
-  input::placeholder{color:#4b5a6b}
-  .btn{
-    width:100%;margin-top:14px;padding:13px;border:none;border-radius:11px;cursor:pointer;
-    font-family:inherit;font-weight:700;font-size:15px;transition:transform .12s,box-shadow .2s;
-    background:linear-gradient(135deg,var(--accent),var(--accent2));color:#041016;
-  }
-  .btn:hover{transform:translateY(-1px);box-shadow:0 10px 26px -8px rgba(0,255,157,.5)}
-  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
-  .btn.ghost:hover{border-color:var(--accent);box-shadow:none}
-  .divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:20px 0}
-  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--border)}
-  .status{margin-top:16px;font-size:14px;color:var(--muted);min-height:20px}
-  .status.ok{color:var(--accent)}
-  .status.err{color:#ff6b6b}
-  .site{
-    display:flex;align-items:center;gap:16px;background:#0c1017;border:1px solid var(--border);
-    border-radius:14px;padding:16px;margin-bottom:12px;transition:.2s;
-  }
-  .site:hover{border-color:#36506a;transform:translateY(-1px)}
-  .rank{font-size:13px;color:var(--muted);width:24px;text-align:center;font-weight:600}
-  .site-body{flex:1;min-width:0}
-  .site-title{font-weight:700;font-size:16px;margin-bottom:3px}
-  .site-link{font-size:13px;color:var(--accent2);text-decoration:none;word-break:break-all}
-  .site-link:hover{text-decoration:underline}
-  .vote{
-    display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--panel2);
-    border:1px solid var(--border);border-radius:11px;padding:8px 14px;cursor:pointer;
-    color:var(--text);font-family:inherit;transition:.15s;min-width:58px;
-  }
-  .vote:hover{border-color:var(--accent);color:var(--accent)}
-  .vote .arrow{font-size:16px;line-height:1}
-  .vote .count{font-weight:800;font-size:16px}
-  .vote .lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
-  .loading{color:var(--muted);text-align:center;padding:30px;font-size:14px}
+:root{--bg:#0a0e14;--panel:#131a24;--panel2:#1a2430;--border:#243040;--text:#e6edf3;--muted:#8b98a9;--accent:#00ff9d;--accent2:#00c9ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(900px 500px at 15% -10%,rgba(0,255,157,.10),transparent 60%),radial-gradient(800px 500px at 100% 0%,rgba(0,201,255,.08),transparent 55%),var(--bg);color:var(--text);min-height:100vh;padding:38px 18px;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto}header{text-align:center;margin-bottom:30px}
+.logo{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:28px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 18px var(--accent)}
+header p,.muted,.small-note{color:var(--muted);font-size:13px;margin-top:7px}
+.card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:0 20px 50px -20px rgba(0,0,0,.6);margin-bottom:20px}
+h1{font-size:clamp(23px,4vw,32px);margin-bottom:6px}h2{font-size:14px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:15px}
+.site{display:flex;align-items:center;gap:14px;background:#0c1017;border:1px solid var(--border);border-radius:14px;padding:15px;margin-bottom:11px}
+.site-body{flex:1;min-width:0}.site-title{font-weight:700;font-size:16px}.site-title a{color:var(--text);text-decoration:underline;text-decoration-color:var(--accent2)}.site-link{font-size:12px;color:var(--accent2);word-break:break-all}
+.vote-btn{border:0;border-radius:11px;padding:12px 15px;cursor:pointer;background:linear-gradient(135deg,#00e676,#00c853);color:#06220f;font:800 14px Inter,sans-serif;white-space:nowrap}
+.vote-btn:disabled{opacity:.55;cursor:not-allowed}
+.back{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 14px;cursor:pointer;font:600 13px Inter,sans-serif;margin-bottom:15px}
+.page{display:none}.page.active{display:block}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:17px}
+select{background:#0c1017;color:var(--text);border:1px solid var(--border);border-radius:9px;padding:10px;font:600 13px Inter}
+.status{margin-top:13px;font-size:13px;color:var(--muted);min-height:20px;overflow-wrap:anywhere}
+.status.ok{color:var(--accent)}.status.err{color:#ff7777}
+.loading{text-align:center;padding:25px;color:var(--muted)}
+@media(max-width:520px){body{padding:25px 12px}.card{padding:17px}.site{gap:9px;padding:11px}.vote-btn{padding:10px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div class="logo"><span class="dot"></span>UBGHub</div>
-    <p>Local client · email login &amp; upvotes</p>
-  </header>
-
-  <div class="card">
-    <h2>Sign in</h2>
-    <label>Email</label>
-    <input id="email" type="email" placeholder="you@example.com" autocomplete="email">
-    <button class="btn" id="send">Send login link</button>
-    <div class="divider">then paste the link from your inbox</div>
-    <label>Magic link</label>
-    <input id="link" type="text" placeholder="https://…supabase.co/auth/v1/verify?token=…">
-    <button class="btn ghost" id="verifyLink">Log in with link</button>
-    <div class="status" id="status"></div>
-  </div>
-
-  <div class="card">
-    <h2>Sites</h2>
-    <div id="sites"><div class="loading">Loading…</div></div>
-  </div>
+<header><div class="logo"><span class="dot"></span>UBGHub</div><p>Discover and upvote websites</p></header>
+<main id="homePage" class="page active">
+  <section class="card"><h2>Websites</h2><div id="sites"><div class="loading">Loading websites…</div></div><div id="homeStatus" class="status"></div></section>
+</main>
+<main id="detailPage" class="page">
+  <button class="back" id="backBtn">← All websites</button>
+  <section class="card">
+    <h1 class="site-title"><a id="detailTitle" href="#" target="_blank" rel="noopener noreferrer">Website</a></h1>
+    <p id="detailUrl" class="muted"></p>
+    <div class="controls">
+      <label for="voteAmount" class="muted">Votes this run</label>
+      <select id="voteAmount">
+  <option value="1">1</option>
+  <option value="2">2</option>
+  <option value="3">3</option>
+  <option value="4">4</option>
+  <option value="5">5</option>
+  <option value="6">6</option>
+  <option value="7">7</option>
+  <option value="8">8</option>
+  <option value="9">9</option>
+  <option value="10">10</option>
+  <option value="11">11</option>
+  <option value="12">12</option>
+  <option value="13">13</option>
+  <option value="14">14</option>
+  <option value="15">15</option>
+  <option value="16">16</option>
+  <option value="17">17</option>
+  <option value="18">18</option>
+  <option value="19">19</option>
+  <option value="20">20</option>
+  <option value="21">21</option>
+  <option value="22">22</option>
+  <option value="23">23</option>
+  <option value="24">24</option>
+  <option value="25">25</option>
+  <option value="26">26</option>
+  <option value="27">27</option>
+  <option value="28">28</option>
+  <option value="29">29</option>
+  <option value="30">30</option>
+  <option value="31">31</option>
+  <option value="32">32</option>
+  <option value="33">33</option>
+  <option value="34">34</option>
+  <option value="35">35</option>
+  <option value="36">36</option>
+  <option value="37">37</option>
+  <option value="38">38</option>
+  <option value="39">39</option>
+  <option value="40">40</option>
+  <option value="41">41</option>
+  <option value="42">42</option>
+  <option value="43">43</option>
+  <option value="44">44</option>
+  <option value="45">45</option>
+  <option value="46">46</option>
+  <option value="47">47</option>
+  <option value="48">48</option>
+  <option value="49">49</option>
+  <option value="50">50</option>
+  <option value="51">51</option>
+  <option value="52">52</option>
+  <option value="53">53</option>
+  <option value="54">54</option>
+  <option value="55">55</option>
+  <option value="56">56</option>
+  <option value="57">57</option>
+  <option value="58">58</option>
+  <option value="59">59</option>
+  <option value="60">60</option>
+  <option value="61">61</option>
+  <option value="62">62</option>
+  <option value="63">63</option>
+  <option value="64">64</option>
+  <option value="65">65</option>
+  <option value="66">66</option>
+  <option value="67">67</option>
+  <option value="68">68</option>
+  <option value="69">69</option>
+  <option value="70">70</option>
+  <option value="71">71</option>
+  <option value="72">72</option>
+  <option value="73">73</option>
+  <option value="74">74</option>
+  <option value="75">75</option>
+  <option value="76">76</option>
+  <option value="77">77</option>
+  <option value="78">78</option>
+  <option value="79">79</option>
+  <option value="80">80</option>
+  <option value="81">81</option>
+  <option value="82">82</option>
+  <option value="83">83</option>
+  <option value="84">84</option>
+  <option value="85">85</option>
+  <option value="86">86</option>
+  <option value="87">87</option>
+  <option value="88">88</option>
+  <option value="89">89</option>
+  <option value="90">90</option>
+  <option value="91">91</option>
+  <option value="92">92</option>
+  <option value="93">93</option>
+  <option value="94">94</option>
+  <option value="95">95</option>
+  <option value="96">96</option>
+  <option value="97">97</option>
+  <option value="98">98</option>
+  <option value="99">99</option>
+  <option value="100">100</option>
+  <option value="101">101</option>
+  <option value="102">102</option>
+  <option value="103">103</option>
+  <option value="104">104</option>
+  <option value="105">105</option>
+  <option value="106">106</option>
+  <option value="107">107</option>
+  <option value="108">108</option>
+  <option value="109">109</option>
+  <option value="110">110</option>
+  <option value="111">111</option>
+  <option value="112">112</option>
+  <option value="113">113</option>
+  <option value="114">114</option>
+  <option value="115">115</option>
+  <option value="116">116</option>
+  <option value="117">117</option>
+  <option value="118">118</option>
+  <option value="119">119</option>
+  <option value="120">120</option>
+  <option value="121">121</option>
+  <option value="122">122</option>
+  <option value="123">123</option>
+  <option value="124">124</option>
+  <option value="125">125</option>
+  <option value="126">126</option>
+  <option value="127">127</option>
+  <option value="128">128</option>
+  <option value="129">129</option>
+  <option value="130">130</option>
+  <option value="131">131</option>
+  <option value="132">132</option>
+  <option value="133">133</option>
+  <option value="134">134</option>
+  <option value="135">135</option>
+  <option value="136">136</option>
+  <option value="137">137</option>
+  <option value="138">138</option>
+  <option value="139">139</option>
+  <option value="140">140</option>
+  <option value="141">141</option>
+  <option value="142">142</option>
+  <option value="143">143</option>
+  <option value="144">144</option>
+  <option value="145">145</option>
+  <option value="146">146</option>
+  <option value="147">147</option>
+  <option value="148">148</option>
+  <option value="149">149</option>
+  <option value="150">150</option>
+  <option value="151">151</option>
+  <option value="152">152</option>
+  <option value="153">153</option>
+  <option value="154">154</option>
+  <option value="155">155</option>
+  <option value="156">156</option>
+  <option value="157">157</option>
+  <option value="158">158</option>
+  <option value="159">159</option>
+  <option value="160">160</option>
+  <option value="161">161</option>
+  <option value="162">162</option>
+  <option value="163">163</option>
+  <option value="164">164</option>
+  <option value="165">165</option>
+  <option value="166">166</option>
+  <option value="167">167</option>
+  <option value="168">168</option>
+  <option value="169">169</option>
+  <option value="170">170</option>
+  <option value="171">171</option>
+  <option value="172">172</option>
+  <option value="173">173</option>
+  <option value="174">174</option>
+  <option value="175">175</option>
+  <option value="176">176</option>
+  <option value="177">177</option>
+  <option value="178">178</option>
+  <option value="179">179</option>
+  <option value="180">180</option>
+  <option value="181">181</option>
+  <option value="182">182</option>
+  <option value="183">183</option>
+  <option value="184">184</option>
+  <option value="185">185</option>
+  <option value="186">186</option>
+  <option value="187">187</option>
+  <option value="188">188</option>
+  <option value="189">189</option>
+  <option value="190">190</option>
+  <option value="191">191</option>
+  <option value="192">192</option>
+  <option value="193">193</option>
+  <option value="194">194</option>
+  <option value="195">195</option>
+  <option value="196">196</option>
+  <option value="197">197</option>
+  <option value="198">198</option>
+  <option value="199">199</option>
+  <option value="200">200</option>
+</select>
+      <button class="vote-btn" id="runVotesBtn" type="button">0 upvotes</button>
+    </div>
+    <p class="small-note">Maximum 2 account creations per click. At least 10 seconds between generated email addresses. Each account is signed out after its vote.</p>
+    <div id="status" class="status" aria-live="polite"></div>
+  </section>
+</main>
 </div>
-
 <script type="module">
-  import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-  const supabase = createClient(
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const supabase = createClient(
     "https://hqlgppguxhqeaonjzinv.supabase.co",
     "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhxbGdwcGd1eGhxZWFvbmp6aW52Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzI2MjYwNDQsImV4cCI6MjA0ODIwMjA0NH0.4LuWk4qxp0NRZ5_erEIJq5BHq5qZiSE4zTUFS1ioZw8"
-  );
-  const statusEl = document.getElementById("status");
-  const emailEl = document.getElementById("email");
-  const sitesEl = document.getElementById("sites");
+);
+const API = "https://api.tempmail.ing/api";
+const $ = id => document.getElementById(id);
+let selectedSite = null, running = false, sites = [];
+const LAST_EMAIL_KEY = "ubghub_last_temp_email_created_at";
 
-  function setStatus(msg, kind=""){ statusEl.textContent = msg; statusEl.className = "status " + kind; }
-
-  async function showUser(){
-    const { data:{ user } } = await supabase.auth.getUser();
-    if (user) setStatus("Logged in as " + user.email, "ok");
-    else if (!statusEl.textContent) setStatus("Not logged in.");
+function safeURL(value){try{const u=new URL(value);return ["https:","http:"].includes(u.protocol)?u.href:null}catch{return null}}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function setStatus(message,kind=""){$("status").textContent=message;$("status").className="status "+kind}
+function showPage(page){$("homePage").classList.toggle("active",page==="home");$("detailPage").classList.toggle("active",page==="detail")}
+async function readResponse(response){
+  const raw=await response.text();let data;try{data=raw?JSON.parse(raw):{}}catch{data={raw}}
+  if(!response.ok)throw new Error(data.message||data.error||data.raw||response.statusText);
+  return data;
+}
+function extractEmail(data){if(typeof data==="string")return data;return data?.email?.address||data?.address||(typeof data?.email==="string"?data.email:"")||data?.data?.email?.address||data?.data?.address||""}
+function extractMessages(data){if(Array.isArray(data))return data;return [data?.emails,data?.messages,data?.data?.emails,data?.data?.messages,data?.data].find(Array.isArray)||[]}
+function messageBodies(m){return [m?.text,m?.text_body,m?.body_text,m?.body,m?.html,m?.content].filter(v=>typeof v==="string"&&v.length)}
+function findVerification(messages){
+  for(const msg of messages)for(const body of messageBodies(msg)){
+    const candidates=[];const doc=new DOMParser().parseFromString(body,"text/html");
+    doc.querySelectorAll("a[href]").forEach(a=>candidates.push(a.getAttribute("href")));
+    const decoded=body.replace(/&amp;/gi,"&").replace(/&#x2f;/gi,"/");
+    candidates.push(...(decoded.match(/https?:\/\/[^\s"'<>]+/g)||[]));
+    for(let candidate of candidates){try{
+      candidate=candidate.replace(/&amp;/gi,"&").replace(/[),.;]+$/,"");
+      const url=new URL(candidate),token=url.searchParams.get("token"),type=url.searchParams.get("type");
+      if(url.protocol==="https:"&&url.hostname==="hqlgppguxhqeaonjzinv.supabase.co"&&url.pathname==="/auth/v1/verify"&&token&&["magiclink","signup","email"].includes(type))return{tokenHash:token,type};
+    }catch{}}
   }
-
-  document.getElementById("send").onclick = async () => {
-    const { error } = await supabase.auth.signInWithOtp({ email: emailEl.value.trim() });
-    setStatus(error ? "Error: " + error.message : "Sent — check your inbox for the login link.", error ? "err" : "ok");
-  };
-
-  document.getElementById("verifyLink").onclick = async () => {
-    const raw = document.getElementById("link").value.trim();
-    let tokenHash;
-    try { tokenHash = new URL(raw).searchParams.get("token"); } catch { tokenHash = null; }
-    if (!tokenHash) { setStatus("Couldn't find a token in that link.", "err"); return; }
-    const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "email" });
-    setStatus(error ? "Error: " + error.message : "Logged in as " + data.user.email, error ? "err" : "ok");
-  };
-
-  async function upvote(link){
-    const { data:{ user } } = await supabase.auth.getUser();
-    if (!user) { setStatus("Log in first to upvote.", "err"); return; }
-    const { error } = await supabase.from("ubghub_upvotes").upsert(
-      [{ site:"ubghub", identifier:link, user_id:user.id }],
-      { onConflict:"site,identifier,user_id" }
-    );
-    if (error) { setStatus("Error: " + error.message, "err"); return; }
-    setStatus("Upvoted — refreshing counts…", "ok");
+  return null;
+}
+async function generateAddress(){
+  const previous = Number(localStorage.getItem(LAST_EMAIL_KEY) || 0);
+  const wait=Math.max(0,10000-(Date.now()-previous));
+  if(wait) {setStatus(`Rate limit: waiting ${Math.ceil(wait/1000)} seconds before creating the next email…`);await new Promise(resolve=>setTimeout(resolve,wait))}
+  const response=await fetch(`${API}/generate`,{method:"POST",mode:"cors",credentials:"omit",cache:"no-store"});
+  const data=await readResponse(response),email=extractEmail(data);
+  if(!email)throw new Error("TempMail.ing did not return an email address.");
+  localStorage.setItem(LAST_EMAIL_KEY, String(Date.now()));
+  return email;
+}
+async function getInbox(email){
+  const response=await fetch(`${API}/emails/${encodeURIComponent(email)}`,{method:"GET",mode:"cors",credentials:"omit",cache:"no-store",headers:{"Accept":"application/json"}});
+  return extractMessages(await readResponse(response));
+}
+async function waitForVerification(email){
+  const deadline=Date.now()+120000;
+  while(Date.now()<deadline){
+    const messages=await getInbox(email),verification=findVerification(messages);
+    if(verification)return verification;
+    setStatus(`Waiting for verification email for ${email}…`);
+    await new Promise(resolve=>setTimeout(resolve,3000));
+  }
+  throw new Error("Timed out waiting for the verification email.");
+}
+async function voteOnce(){
+  let email="";
+  try{
+    setStatus("Generating a temporary email address…");
+    email=await generateAddress();
+    setStatus(`Creating Supabase account for ${email}…`);
+    const {error:otpError}=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:window.location.origin}});
+    if(otpError)throw otpError;
+    const verification=await waitForVerification(email);
+    setStatus("Verifying email and signing in…");
+    const {data,error}=await supabase.auth.verifyOtp({token_hash:verification.tokenHash,type:verification.type});
+    if(error)throw error;
+    const user=data?.user;
+    if(!user)throw new Error("Supabase did not return a signed-in user.");
+    const {error:voteError}=await supabase.from("ubghub_upvotes").upsert([{
+      site:"ubghub",identifier:selectedSite.link,user_id:user.id
+    }],{onConflict:"site,identifier,user_id",ignoreDuplicates:true});
+    if(voteError)throw voteError;
+    setStatus(`Upvote submitted for ${selectedSite.title}. Signing out…`,"ok");
+    const {error:signOutError}=await supabase.auth.signOut();
+    if(signOutError)throw signOutError;
+    return true;
+  }catch(error){
+    await supabase.auth.signOut().catch(()=>{});
+    throw error;
+  }
+}
+async function getVoteCount(link){
+  const {data,error}=await supabase.from("ubghub_upvotes").select("user_id").eq("site","ubghub").eq("identifier",link);
+  if(error)throw error;return (data||[]).length;
+}
+async function refreshCount(){
+  if(!selectedSite)return;
+  try{$("runVotesBtn").textContent=`${await getVoteCount(selectedSite.link)} upvotes`}catch(e){setStatus("Could not load upvote count: "+e.message,"err")}
+}
+async function runVotes(){
+  if(running||!selectedSite)return;
+  running=true;$("runVotesBtn").disabled=true;
+  const amount = Math.min(200, Math.max(1, Number($("voteAmount").value) || 1));
+  let completed=0;
+  try{
+    for(let i=0;i<amount;i++){
+      setStatus(`Starting vote ${i+1} of ${amount}…`);
+      await voteOnce();completed++;
+      await refreshCount();
+    }
+    setStatus(`Finished. ${completed} vote${completed===1?"":"s"} submitted and all sessions signed out.`,"ok");
+  }catch(error){
+    setStatus(`Stopped after ${completed} completed vote${completed===1?"":"s"}: ${error.message}`,"err");
+  }finally{
+    await supabase.auth.signOut().catch(()=>{});
+    running=false;$("runVotesBtn").disabled=false;
+    await refreshCount();
     await loadSites();
   }
-  window.upvote = upvote;
-
-  async function loadSites(){
-    const [{ data:rows, error }, { data:votes }] = await Promise.all([
-      supabase.from("ubghub_sites").select("*"),
-      supabase.from("ubghub_upvotes").select("identifier").eq("site","ubghub"),
-    ]);
-    if (error) { sitesEl.innerHTML = `<div class="loading">Error: ${error.message}</div>`; return; }
-    const counts = {};
-    (votes||[]).forEach(v => counts[v.identifier] = (counts[v.identifier]||0)+1);
-    const sites = rows.filter(s => s.title && s.verified === true)
-      .sort((a,b) => (counts[b.link]||0) - (counts[a.link]||0));
-    sitesEl.innerHTML = sites.map((s,i) => `
-      <div class="site">
-        <div class="rank">#${i+1}</div>
-        <div class="site-body">
-          <div class="site-title">${s.title}</div>
-          <a class="site-link" href="${s.link}" target="_blank" rel="noopener">${s.link}</a>
-        </div>
-        <button class="vote" onclick="upvote('${s.link}')">
-          <span class="arrow">▲</span>
-          <span class="count">${counts[s.link]||0}</span>
-          <span class="lbl">votes</span>
-        </button>
-      </div>`).join("");
-  }
-
-  supabase.auth.onAuthStateChange(() => showUser());
-  showUser();
-  loadSites();
+}
+async function loadSites(){
+  const [{data:rows,error},{data:votes}] = await Promise.all([
+    supabase.from("ubghub_sites").select("*"),
+    supabase.from("ubghub_upvotes").select("identifier").eq("site","ubghub")
+  ]);
+  if(error){$("sites").innerHTML=`<div class="loading">Error: ${esc(error.message)}</div>`;return}
+  const counts={};(votes||[]).forEach(v=>counts[v.identifier]=(counts[v.identifier]||0)+1);
+  sites=(rows||[]).filter(s=>s.title&&s.verified===true&&safeURL(s.link)).sort((a,b)=>(counts[b.link]||0)-(counts[a.link]||0));
+  if(!sites.length){$("sites").innerHTML='<div class="loading">No verified sites yet.</div>';return}
+  $("sites").innerHTML=sites.map((s,i)=>`
+    <div class="site"><div class="rank">#${i+1}</div><div class="site-body">
+      <div class="site-title"><a href="${esc(safeURL(s.link))}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a></div>
+      <div class="site-link">${esc(s.link)}</div></div>
+      <button class="vote-btn" type="button" data-index="${i}">${counts[s.link]||0} upvotes</button></div>`).join("");
+  $("sites").querySelectorAll("[data-index]").forEach(btn=>btn.addEventListener("click",()=>openSite(sites[Number(btn.dataset.index)])));
+}
+async function openSite(site){
+  selectedSite=site;$("detailTitle").textContent=site.title;$("detailTitle").href=safeURL(site.link);$("detailUrl").textContent=site.link;
+  $("runVotesBtn").disabled=true;$("runVotesBtn").textContent="Loading…";setStatus("");showPage("detail");
+  await refreshCount();$("runVotesBtn").disabled=false;
+}
+$("backBtn").addEventListener("click",()=>showPage("home"));
+$("runVotesBtn").addEventListener("click",runVotes);
+await loadSites();
 </script>
 </body>
 </html>
