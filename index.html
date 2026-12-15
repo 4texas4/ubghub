@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UBGHub Local</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e14; --panel:#131a24; --panel2:#1a2430; --border:#243040;
+    --text:#e6edf3; --muted:#8b98a9; --accent:#00ff9d; --accent2:#00c9ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Inter',system-ui,sans-serif;background:
+      radial-gradient(900px 500px at 15% -10%,rgba(0,255,157,.10),transparent 60%),
+      radial-gradient(800px 500px at 100% 0%,rgba(0,201,255,.08),transparent 55%),var(--bg);
+    color:var(--text);min-height:100vh;padding:48px 20px;line-height:1.5;
+  }
+  .wrap{max-width:720px;margin:0 auto}
+  header{text-align:center;margin-bottom:40px}
+  .logo{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:28px;letter-spacing:-.02em}
+  .dot{width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 18px var(--accent)}
+  header p{color:var(--muted);margin-top:8px;font-size:14px}
+  .card{
+    background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:1px solid var(--border);border-radius:18px;padding:24px;
+    box-shadow:0 20px 50px -20px rgba(0,0,0,.6);margin-bottom:24px;
+  }
+  .card h2{font-size:14px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:16px;font-weight:600}
+  label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+  input{
+    width:100%;padding:13px 15px;background:#0c1017;border:1px solid var(--border);
+    border-radius:11px;color:var(--text);font-size:15px;font-family:inherit;transition:.2s;
+  }
+  input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,255,157,.12)}
+  input::placeholder{color:#4b5a6b}
+  .btn{
+    width:100%;margin-top:14px;padding:13px;border:none;border-radius:11px;cursor:pointer;
+    font-family:inherit;font-weight:700;font-size:15px;transition:transform .12s,box-shadow .2s;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));color:#041016;
+  }
+  .btn:hover{transform:translateY(-1px);box-shadow:0 10px 26px -8px rgba(0,255,157,.5)}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+  .btn.ghost:hover{border-color:var(--accent);box-shadow:none}
+  .divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:20px 0}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--border)}
+  .status{margin-top:16px;font-size:14px;color:var(--muted);min-height:20px}
+  .status.ok{color:var(--accent)}
+  .status.err{color:#ff6b6b}
+  .site{
+    display:flex;align-items:center;gap:16px;background:#0c1017;border:1px solid var(--border);
+    border-radius:14px;padding:16px;margin-bottom:12px;transition:.2s;
+  }
+  .site:hover{border-color:#36506a;transform:translateY(-1px)}
+  .rank{font-size:13px;color:var(--muted);width:24px;text-align:center;font-weight:600}
+  .site-body{flex:1;min-width:0}
+  .site-title{font-weight:700;font-size:16px;margin-bottom:3px}
+  .site-link{font-size:13px;color:var(--accent2);text-decoration:none;word-break:break-all}
+  .site-link:hover{text-decoration:underline}
+  .vote{
+    display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--panel2);
+    border:1px solid var(--border);border-radius:11px;padding:8px 14px;cursor:pointer;
+    color:var(--text);font-family:inherit;transition:.15s;min-width:58px;
+  }
+  .vote:hover{border-color:var(--accent);color:var(--accent)}
+  .vote .arrow{font-size:16px;line-height:1}
+  .vote .count{font-weight:800;font-size:16px}
+  .vote .lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .loading{color:var(--muted);text-align:center;padding:30px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><span class="dot"></span>UBGHub</div>
+    <p>Local client · email login &amp; upvotes</p>
+  </header>
+
+  <div class="card">
+    <h2>Sign in</h2>
+    <label>Email</label>
+    <input id="email" type="email" placeholder="you@example.com" autocomplete="email">
+    <button class="btn" id="send">Send login link</button>
+    <div class="divider">then paste the link from your inbox</div>
+    <label>Magic link</label>
+    <input id="link" type="text" placeholder="https://…supabase.co/auth/v1/verify?token=…">
+    <button class="btn ghost" id="verifyLink">Log in with link</button>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="card">
+    <h2>Sites</h2>
+    <div id="sites"><div class="loading">Loading…</div></div>
+  </div>
+</div>
+
+<script type="module">
+  import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+  const supabase = createClient(
+    "https://hqlgppguxhqeaonjzinv.supabase.co",
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhxbGdwcGd1eGhxZWFvbmp6aW52Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzI2MjYwNDQsImV4cCI6MjA0ODIwMjA0NH0.4LuWk4qxp0NRZ5_erEIJq5BHq5qZiSE4zTUFS1ioZw8"
+  );
+  const statusEl = document.getElementById("status");
+  const emailEl = document.getElementById("email");
+  const sitesEl = document.getElementById("sites");
+
+  function setStatus(msg, kind=""){ statusEl.textContent = msg; statusEl.className = "status " + kind; }
+
+  async function showUser(){
+    const { data:{ user } } = await supabase.auth.getUser();
+    if (user) setStatus("Logged in as " + user.email, "ok");
+    else if (!statusEl.textContent) setStatus("Not logged in.");
+  }
+
+  document.getElementById("send").onclick = async () => {
+    const { error } = await supabase.auth.signInWithOtp({ email: emailEl.value.trim() });
+    setStatus(error ? "Error: " + error.message : "Sent — check your inbox for the login link.", error ? "err" : "ok");
+  };
+
+  document.getElementById("verifyLink").onclick = async () => {
+    const raw = document.getElementById("link").value.trim();
+    let tokenHash;
+    try { tokenHash = new URL(raw).searchParams.get("token"); } catch { tokenHash = null; }
+    if (!tokenHash) { setStatus("Couldn't find a token in that link.", "err"); return; }
+    const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "email" });
+    setStatus(error ? "Error: " + error.message : "Logged in as " + data.user.email, error ? "err" : "ok");
+  };
+
+  async function upvote(link){
+    const { data:{ user } } = await supabase.auth.getUser();
+    if (!user) { setStatus("Log in first to upvote.", "err"); return; }
+    const { error } = await supabase.from("ubghub_upvotes").upsert(
+      [{ site:"ubghub", identifier:link, user_id:user.id }],
+      { onConflict:"site,identifier,user_id" }
+    );
+    if (error) { setStatus("Error: " + error.message, "err"); return; }
+    setStatus("Upvoted — refreshing counts…", "ok");
+    await loadSites();
+  }
+  window.upvote = upvote;
+
+  async function loadSites(){
+    const [{ data:rows, error }, { data:votes }] = await Promise.all([
+      supabase.from("ubghub_sites").select("*"),
+      supabase.from("ubghub_upvotes").select("identifier").eq("site","ubghub"),
+    ]);
+    if (error) { sitesEl.innerHTML = `<div class="loading">Error: ${error.message}</div>`; return; }
+    const counts = {};
+    (votes||[]).forEach(v => counts[v.identifier] = (counts[v.identifier]||0)+1);
+    const sites = rows.filter(s => s.title && s.verified === true)
+      .sort((a,b) => (counts[b.link]||0) - (counts[a.link]||0));
+    sitesEl.innerHTML = sites.map((s,i) => `
+      <div class="site">
+        <div class="rank">#${i+1}</div>
+        <div class="site-body">
+          <div class="site-title">${s.title}</div>
+          <a class="site-link" href="${s.link}" target="_blank" rel="noopener">${s.link}</a>
+        </div>
+        <button class="vote" onclick="upvote('${s.link}')">
+          <span class="arrow">▲</span>
+          <span class="count">${counts[s.link]||0}</span>
+          <span class="lbl">votes</span>
+        </button>
+      </div>`).join("");
+  }
+
+  supabase.auth.onAuthStateChange(() => showUser());
+  showUser();
+  loadSites();
+</script>
+</body>
+</html>
